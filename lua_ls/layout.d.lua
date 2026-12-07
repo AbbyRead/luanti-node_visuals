@@ -1,0 +1,34 @@
+---@meta _
+
+-- Internal types for compiled layouts and normalized registry entries.
+
+---Compiled layout (flat or tree); see layout.compile in layout.lua.
+---@class node_visuals.Compiled
+---@field kind "flat"|"container"|"grid"|"leaf"
+---@field tree? boolean True for tree layouts.
+---@field legacy? boolean True for flat layouts converted to a tree.
+---@field dir? string
+---@field cols? integer
+---@field count? integer
+---@field rows? integer
+---@field pad number
+---@field gap number
+---@field name? string
+---@field weight? number
+---@field z? number
+---@field size? {x: number, y: number}
+---@field area? {x: number, y: number}
+---@field leaf_count? integer
+---@field names table
+---@field z_min? number
+---@field z_max? number
+---@field children? node_visuals.Compiled[]
+
+---Normalized surface of a registry entry.
+---@class node_visuals.NormSurface
+---@field face node_visuals.Face
+---@field layout node_visuals.Compiled
+---@field depth number
+---@field radius number
+---@field first? integer First slot of the surface.
+---@field count? integer Slot count of the surface.

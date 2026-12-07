@@ -1,0 +1,11 @@
+---@meta _
+
+---The display entity (`node_visuals:display`) and its custom fields.
+---@class node_visuals.Entity: Entity
+---@field v integer? Saved-data version; 1 now, absent in older data.
+---@field parent_pos ivector? Position of the owning node (plain {x,y,z} table).
+---@field slot integer? Index of the item slot this entity shows.
+---@field sig string? Signature of the shown content, used for diffing.
+---@field pointable boolean Whether the entity can be pointed at.
+---@field infotext string Text shown when pointed at; "" for none.
+---@field applied boolean? True once properties were applied since activation.

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime.version": "LuaJIT",
+  "workspace.library": [],
+  "workspace.ignoreDir": [".git", "docs", "tools"],
+  "workspace.checkThirdParty": false,
+  "diagnostics.globals": [],
+  "diagnostics.neededFileStatus": {},
+  "telemetry.enable": false
+}

@@ -1,0 +1,3 @@
+# Register demo nodes (node_visuals:dev_*) for in-game testing.
+# Right-click a demo node to cycle what it shows.
+node_visuals_dev_nodes (Register node_visuals demo nodes) bool false

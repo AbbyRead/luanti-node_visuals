@@ -1,0 +1,21 @@
+# Node Visuals License Information
+
+## Project License
+
+Copyright (C) 2026 AbbyRead.
+
+Node Visuals is dedicated to the public domain under the Creative Commons Zero v1.0 Universal (CC0 1.0) dedication.
+
+To the extent possible under law, all copyright and related or neighboring rights to this project are waived. You are free to copy, modify, distribute, and use this project for any purpose, including commercial purposes, without asking for permission or providing attribution.
+
+## Third-Party References
+
+This project draws some of its functionality concepts from the [Drawers mod](https://github.com/minetest-mods/drawers).
+
+Third-party code and materials are not covered by this project's CC0 dedication unless explicitly stated otherwise. Their respective copyright and licensing terms remain applicable.
+
+## Full License Text
+
+The full text of the Creative Commons Zero v1.0 Universal (CC0 1.0) dedication can be found at:
+
+https://creativecommons.org/publicdomain/zero/1.0/
