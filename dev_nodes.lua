@@ -107,11 +107,12 @@ demo("dev_grid", "2x2 grid", { layout = { dir = "grid", cols = 2, gap = 0.05 } }
 local ARROW = "[combine:16x16:1,7=[fill\\:10x2\\:#ccc:11,4=[fill\\:1x8\\:#ccc"
     .. ":12,5=[fill\\:1x6\\:#ccc:13,6=[fill\\:1x4\\:#ccc:14,7=[fill\\:1x2\\:#ccc"
 
+-- Keep the 3x3 grid square with fixed size { x = 0.54, y = 0.54 }.
 demo("dev_craft", "crafting table face (tree layout)", {
     layout = {
         area = { x = 0.9, y = 0.9 }, dir = "row", gap = 0.04,
         children = {
-            { weight = 3, dir = "grid", cols = 3, count = 9, gap = 0.02 },
+            { size = { x = 0.54, y = 0.54 }, dir = "grid", cols = 3, count = 9, gap = 0.02 },
             { weight = 1 },
             { weight = 1.2 },
         },
