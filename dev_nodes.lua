@@ -7,9 +7,9 @@ local POOL = {
     "node_visuals:dev_box", -- nodebox without inventory image: 3D node visual
 }
 local IMAGES = {
-    "unknown_node.png",
-    "unknown_item.png",
-    "unknown_node.png^[colorize:#f00:160",
+    "logo.png",
+    "logo.png^[colorize:#f00:160",
+    "logo.png^[colorize:#f00:160^[invert:rgb",
 }
 
 local function fill(color)
