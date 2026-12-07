@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run every check: all tests, luacheck, LuaLS, spec doc freshness, settings docs, doc links/ASCII/mod.conf.
+# Run every check: all tests, luacheck, LuaLS, spec doc freshness, settings docs, doc links/ASCII/mod.conf/nav, strict site build.
 # Exit nonzero on any failure.
 # Usage: tools/check_all.sh   (from anywhere)
 
@@ -74,6 +74,16 @@ if [ "$rc" -ne 0 ]; then
     failed=1
 else
     printf 'ok    %-14s %s\n' docs_check "$(tail -n 1 "$tmp")"
+fi
+
+sh tools/site_check.sh >"$tmp" 2>&1
+rc=$?
+if [ "$rc" -ne 0 ]; then
+    printf 'FAIL  %-14s (exit %d)\n' site "$rc"
+    tail -n 20 "$tmp"
+    failed=1
+else
+    printf 'ok    %-14s strict build clean\n' site
 fi
 
 exit "$failed"

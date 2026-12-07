@@ -1,44 +1,30 @@
-
-name: Deploy Documentation
-
+# Move this file to the repository root if the mod lives in a larger repo,
+# then set working-directory (and the upload path) to the mod folder.
+name: Documentation
 on:
   push:
     branches:
       - main
-  workflow_dispatch:
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
 jobs:
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - uses: actions/configure-pages@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.x"
-
-      - name: Install Zensical
-        run: pip install zensical
-
-      - name: Build documentation
-        run: zensical build --clean
-
-      - name: Upload static site
-        uses: actions/upload-pages-artifact@v5
+          python-version: 3.x
+      - run: pip install zensical
+      - run: zensical build --clean --strict
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
-
-      - name: Deploy to GitHub Pages
+      - uses: actions/deploy-pages@v5
         id: deployment
-        uses: actions/deploy-pages@v5

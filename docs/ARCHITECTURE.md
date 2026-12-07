@@ -22,6 +22,8 @@ node_visuals/
   lifecycle.lua       registry, def validation, callback wrapping, refresh diff
   dev_nodes.lua       demo nodes (only with node_visuals_dev_nodes = true)
   README.md           start page and doc index
+  zensical.toml       docs site config (nav, theme, strict build)
+  .gitignore          ignores site/, .cache/, __pycache__/
   COPYRIGHT.md        license notice
   .luacheckrc         luacheck config (engine globals, .d.lua exceptions)
   .luarc.json         LuaLS config (runtime LuaJIT, docs/ and tools/ ignored)
@@ -36,8 +38,12 @@ node_visuals/
     lint_luals.sh     LuaLS --check, prints diagnostic counts
     spec_features.py  tests/*_test.lua -> docs/SPEC_FEATURES.md (--check)
     settings_doc_check.py  settings in code vs settingtypes.txt vs SETTINGS.md
-    docs_check.py     doc links and anchors, ASCII-only, mod.conf vs README
+    docs_check.py     doc links and anchors, ASCII-only, mod.conf vs README, nav
+    site_check.sh     strict docs site build, build output removed after
   docs/
+    index.md          site landing page (own copy of intro and quick start)
+    stylesheets/
+      extra.css       site-only CSS (table scrolling, empty table headers)
     ARCHITECTURE.md   this file
     SETTINGS.md       settings and demo nodes
     SPEC_FEATURES.md  GENERATED from tests; never hand-edit
@@ -249,7 +255,7 @@ physical, not pointable, `upright_sprite`, blank texture, zero collision box,
 | `infotext` | string | yes (omitted when empty) | text shown when pointed at |
 | `applied` | boolean/nil | no | properties were applied since activation |
 
-Types: [`lua_ls/entity.d.lua`](../lua_ls/entity.d.lua).
+Types: `lua_ls/entity.d.lua`.
 
 Saved staticdata (`get_staticdata`) is `core.serialize` of:
 
@@ -354,11 +360,12 @@ LuaJIT, luacheck and lua-language-server on `PATH`.
 | `lint_luals.sh` | LuaLS `--check` with `.luarc.json`; prints counts by code and file; logs go to `/tmp/node_visuals_luals`, outside the workspace | Any diagnostic (exit 1), or a missing tool (exit 2) |
 | `spec_features.py` | Rewrites `docs/SPEC_FEATURES.md` from `tests/*_test.lua`; `--check` only compares | `--check` and the file is stale |
 | `settings_doc_check.py` | Compares settings read in code, `settingtypes.txt` and the table in `SETTINGS.md` (keys only) | The three key sets differ |
-| `docs_check.py` | Relative links and heading anchors in `README.md` and `docs/*.md`; ASCII-only text in all mod files; `mod.conf` name, minimum version and dependencies against the README Requirements section (and Luanti versions named in other docs) | Any broken link or anchor, non-ASCII character, or mismatch |
+| `docs_check.py` | Relative links and heading anchors in `README.md` and `docs/*.md`; ASCII-only text in all mod files; `mod.conf` name, minimum version and dependencies against the README Requirements section (and Luanti versions named in other docs); `zensical.toml` nav against the files in `docs/` | Any broken link or anchor, non-ASCII character, mismatch, invalid TOML, nav entry without a file, or a `docs/*.md` page missing from the nav |
+| `site_check.sh` | Runs `zensical build --clean --strict`, then removes the `site/` and `.cache/` it created | Any build problem (exit 1), or `zensical` not on `PATH` (exit 2) |
 
 `check_all.sh` runs every `tests/*_test.lua` (a new test file is picked up
 with no edit), then luacheck, LuaLS, `spec_features.py --check`,
-`settings_doc_check.py` and `docs_check.py`. It sources
+`settings_doc_check.py`, `docs_check.py` and `site_check.sh`. It sources
 `/home/claude/luatools/env.sh` when present (the sandbox toolchain).
 
 Generated and checked docs:
@@ -370,6 +377,51 @@ Generated and checked docs:
 | `SETTINGS.md` | `settingtypes.txt` vs setting reads in code | Edit by hand; `settings_doc_check.py` verifies keys |
 | `README.md`, `docs/*.md` | links, `mod.conf` | Edit by hand; `docs_check.py` verifies links, anchors, ASCII and requirements |
 | `GUIDE.md`, `API.md`, `ARCHITECTURE.md` | the code | Edit by hand; the code is the source of truth and nothing checks the prose |
+
+## Docs site
+
+The docs are also built into a static site with
+[Zensical](https://zensical.org/), configured in `zensical.toml` (nav, theme,
+`strict = true`). `docs/index.md` is the landing page; `docs/stylesheets/extra.css`
+holds the few CSS fixes the site needs. `site/` and `.cache/` are build
+output, ignored by git.
+
+Install in a virtual environment, from the mod root:
+
+```
+python3 -m venv .venv
+. .venv/bin/activate
+pip install zensical
+```
+
+Preview with live reload at http://localhost:8000:
+
+```
+zensical serve
+```
+
+Build the way CI and `check_all.sh` do; any broken link or anchor fails it:
+
+```
+zensical build --clean --strict
+```
+
+To add a doc:
+
+1. Create `docs/NAME.md`.
+2. Add a row to the doc index in `README.md`, and an entry to the file tree
+   above.
+3. Add `{ "Title" = "NAME.md" }` to `nav` in `zensical.toml`;
+   `docs_check.py` fails on a page that is not in the nav.
+4. Run `python3 tools/docs_check.py` (GitHub link and anchor rules), then
+   the strict build (Zensical's own link check).
+
+The docs stay portable GitHub markdown: no admonitions, tabs or other
+Material-only syntax in `docs/*.md`, so they read the same on GitHub and in
+an editor. Fix a rendering problem with config, CSS or a small edit that is
+still valid plain markdown. Zensical uses Python-Markdown, so nested lists
+need 4-space indents and a list needs a blank line after a paragraph.
+`SPEC_FEATURES.md` is generated; never edit it for the site either.
 
 ## How to add X
 
@@ -450,9 +502,12 @@ Before every commit, from the mod root:
 sh tools/check_all.sh
 ```
 
-It must exit 0: all tests pass, luacheck and LuaLS report 0, and the doc
-checks are quiet. To run one check alone: `luajit tests/<name>_test.lua`,
-`luacheck .`, `sh tools/lint_luals.sh`, `python3 tools/docs_check.py`.
+It must exit 0: all tests pass, luacheck and LuaLS report 0, the doc checks
+are quiet, and the strict site build is clean. The build needs `zensical` on
+`PATH`; without it `check_all.sh` reports a failed `site` check.
+To run one check alone: `luajit tests/<name>_test.lua`, `luacheck .`,
+`sh tools/lint_luals.sh`, `python3 tools/docs_check.py`,
+`sh tools/site_check.sh`.
 
 Do not silence a warning with `ignore`, `disable` or `---@diagnostic
 disable`. Fix the code or the types; declare engine globals in
@@ -475,5 +530,6 @@ When a setting, a dependency or the minimum Luanti version changes, update
 README Requirements section; `settings_doc_check.py` and `docs_check.py`
 fail until they agree.
 
-When adding or renaming a doc, add it to the README doc index and to the
-file tree above. Docs and tools are ASCII only.
+When adding or renaming a doc, add it to the README doc index, to the file
+tree above and to `nav` in `zensical.toml` (see [Docs site](#docs-site)).
+Docs and tools are ASCII only.

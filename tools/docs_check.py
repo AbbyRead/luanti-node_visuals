@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Check the docs: relative links and anchors, ASCII-only text, mod.conf vs README.
+"""Check the docs: relative links and anchors, ASCII-only text, mod.conf vs README, site nav.
 
 Usage: docs_check.py [MOD_DIR]   (default: parent of tools/)
 Exit 1 on any problem. Stdlib only.
 """
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 mod = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
 problems = []
+SKIP_DIRS = {"site", ".cache", "__pycache__", ".git"}
+ASCII_SUFFIXES = {".md", ".py", ".sh", ".lua", ".json", ".txt", ".conf",
+                  ".toml", ".yml", ".yaml", ".css", ""}
 
 
 def fail(where, msg):
@@ -88,8 +92,9 @@ def check_links():
 
 
 def check_ascii():
-    files = [p for p in mod.rglob("*") if p.is_file() and ".git" not in p.parts
-             and p.suffix in {".md", ".py", ".sh", ".lua", ".json", ".txt", ".conf", ""}
+    files = [p for p in mod.rglob("*") if p.is_file()
+             and not SKIP_DIRS & set(p.relative_to(mod).parts)
+             and p.suffix in ASCII_SUFFIXES
              and p.name != "node_visuals.zip"]
     for path in sorted(files):
         for no, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
@@ -155,10 +160,48 @@ def check_conf():
                 fail(rel(path), f"mentions Luanti {v}, mod.conf says {ver}")
 
 
+def nav_paths(node):
+    """Yield every page path in a nav tree (strings, lists, {title: ...} dicts)."""
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, list):
+        for item in node:
+            yield from nav_paths(item)
+    elif isinstance(node, dict):
+        for item in node.values():
+            yield from nav_paths(item)
+
+
+def check_nav():
+    cfg = mod / "zensical.toml"
+    if not cfg.exists():
+        return 0
+    try:
+        data = tomllib.loads(cfg.read_text(encoding="utf-8"))
+    except tomllib.TOMLDecodeError as e:
+        fail("zensical.toml", f"invalid TOML: {e}")
+        return 0
+    project = data.get("project", {})
+    docs = mod / project.get("docs_dir", "docs")
+    listed = set()
+    for path in nav_paths(project.get("nav", [])):
+        if re.match(r"[a-z][a-z0-9+.-]*:", path):
+            continue  # external link
+        listed.add(path)
+        if not (docs / path).is_file():
+            fail("zensical.toml", f"nav path not found in {rel(docs)}/: {path}")
+    for page in sorted(docs.rglob("*.md")):
+        name = page.relative_to(docs).as_posix()
+        if name not in listed:
+            fail("zensical.toml", f"page missing from nav: {name}")
+    return len(listed)
+
+
 links = check_links()
 ascii_files = check_ascii()
 check_conf()
+nav_pages = check_nav()
 for p in problems:
     print(p)
-print(f"{links} links, {ascii_files} files ASCII-checked, {len(problems)} problems")
+print(f"{links} links, {ascii_files} files ASCII-checked, {nav_pages} nav pages, {len(problems)} problems")
 sys.exit(1 if problems else 0)

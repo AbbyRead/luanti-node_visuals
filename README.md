@@ -76,13 +76,22 @@ See [docs/FEATURES.md](docs/FEATURES.md) for the full list.
 | [SETTINGS](docs/SETTINGS.md) | The one setting, and the demo nodes it enables |
 | [SPEC_FEATURES](docs/SPEC_FEATURES.md) | Behavior outline generated from the tests; do not edit |
 
+Read online: <https://abbyread.github.io/luanti-node_visuals/>
+
+### Documentation site
+
+The docs also build into a static site with [Zensical](https://zensical.org/)
+(`pip install zensical`). Preview with `zensical serve`; build with
+`zensical build --clean --strict`. See
+[Docs site](docs/ARCHITECTURE.md#docs-site) for details.
+
 ## Tests and checks
 
 Tests are plain Lua scripts with a stubbed engine; run one with
 `luajit tests/layout_test.lua` from the mod root.
-Run everything (tests, luacheck, LuaLS, doc checks) with `sh tools/check_all.sh`;
+Run everything (tests, luacheck, LuaLS, doc checks, site build) with `sh tools/check_all.sh`;
 see [Maintenance](docs/ARCHITECTURE.md#maintenance) for what to run before a commit.
 
 ## License
 
-GPL-3.0-only; see [COPYRIGHT.md](COPYRIGHT.md).
+See [LICENSE.txt](LICENSE.txt).

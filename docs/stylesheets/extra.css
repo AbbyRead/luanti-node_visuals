@@ -1,0 +1,26 @@
+/* The table wrapper shrink-wraps its content, so a wide table overflows
+   the page instead of scrolling. Make the wrapper a scroll box. */
+.md-typeset__table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Keep identifiers in cells whole; the table scrolls if it must. */
+.md-typeset table code {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* Key/value tables use an empty header row; do not draw it. */
+.md-typeset thead:not(:has(th:not(:empty))) {
+  display: none;
+}
+
+/* Give the last column room on phones; the table scrolls sideways. */
+@media screen and (max-width: 44.98em) {
+  .md-typeset table:not([class]) {
+    min-width: 34rem;
+  }
+}
